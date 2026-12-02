@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dezgheț · Tema 2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700&family=Source+Sans+3:wght@400;600;700&family=Kalam:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: caldă, de atelier – formatorul și cursanții lucrează împreună, fără ton de examen
+   IDEA: caietul de observație al profesorului – hârtie cu pătrățele, bilețele lipite, fișe de sortat
+   PICTURE: panoul de lucru al fiecărui exercițiu (bilețele, coloane, matrice), sus, chiar sub titlu
+   COLOUR and TYPE: albastru-cerneală dominant, galben de bilețel, roșu-corector ca accent; Rubik + Source Sans 3, Kalam pentru scrisul de mână
+   LAYOUT: bandă de titlu, file de exerciții, panou mare, instrucțiunile pe rânduri dedesubt */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0e1530);--grid:light-dark(#e6ecf8,#1a2447);--ink:light-dark(#141a2e,#e8ecf8);--mut:light-dark(#57607a,#a3acc6);
+--blue:light-dark(#1b3a8f,#284ba8);--blue2:light-dark(#e9eefb,#17214a);--note:light-dark(#fff1a8,#3d3714);--note2:light-dark(#dff3ff,#13304a);--note3:light-dark(#ffe2dc,#45201c);
+--red:light-dark(#d23b2f,#ff7a6e);--card:light-dark(#ffffff,#141d3d);--line:light-dark(#d5dcec,#2a3560);--ok:light-dark(#18794e,#5fd39a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip;
+background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.top{background:var(--blue);color:#fff;padding:22px max(5vw,16px) 0}
+.top .in{max-width:1240px;margin:auto}
+.kick{font:600 15px "Source Sans 3";opacity:.85;margin:0}
+h1{font:700 clamp(28px,4.2vw,46px)/1.05 Rubik,sans-serif;margin:4px 0 10px;text-wrap:balance}
+.meta{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-bottom:16px}
+.nick{display:flex;gap:6px;align-items:center;background:#ffffff1f;border-radius:999px;padding:4px 6px 4px 14px}
+.nick input{background:#fff;color:#141a2e;border:0;border-radius:999px;padding:8px 12px;width:190px;font-size:16px}
+.pill{border:0;border-radius:999px;padding:9px 16px;background:#fff;color:var(--blue);font-weight:700;min-height:40px}
+.stat{font-size:14px;opacity:.9}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#9aa4c4;margin-right:6px}
+.dot.on{background:#5fd39a}.dot.wait{background:#ffd34d}
+.tabs{display:flex;gap:4px;overflow-x:auto;max-width:1240px;margin:auto;scrollbar-width:thin}
+.tabs a{flex:none;color:#fff;text-decoration:none;padding:12px 16px 14px;border-radius:12px 12px 0 0;font-weight:600;opacity:.85;display:flex;gap:8px;align-items:baseline;min-height:44px}
+.tabs a b{font:700 20px Rubik}
+.tabs a.cur{background:var(--bg);color:var(--blue);opacity:1}
+.tabs a small{font-size:13px;background:#ffffff2e;border-radius:99px;padding:0 7px}
+.tabs a.cur small{background:var(--blue2)}
+.tabs a.live::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--red);align-self:center}
+main{max-width:1240px;margin:auto;padding:22px max(5vw,16px) 60px}
+.host{display:none;background:var(--card);border:2px dashed var(--blue);border-radius:14px;padding:12px 14px;margin-bottom:18px;gap:10px;flex-wrap:wrap;align-items:center}
+.host.on{display:flex}
+.host strong{margin-right:6px}
+.hb{border:1px solid var(--line);background:var(--blue2);border-radius:10px;padding:8px 12px;min-height:40px;font-weight:600}
+.hb.pri{background:var(--blue);color:#fff;border-color:var(--blue)}
+.call{display:none;background:var(--red);color:#fff;border-radius:12px;padding:12px 16px;margin-bottom:16px;align-items:center;gap:12px;flex-wrap:wrap}
+.call.on{display:flex}.call button{background:#fff;color:var(--red);border:0;border-radius:99px;padding:8px 14px;font-weight:700}
+.timer{position:sticky;top:8px;z-index:5;display:none;margin:0 0 14px auto;width:max-content;background:var(--ink);color:var(--bg);border-radius:99px;padding:8px 18px;font:700 20px Rubik;font-variant-numeric:tabular-nums;box-shadow:0 6px 20px #0003}
+.timer.on{display:block}.timer.end{background:var(--red);color:#fff}
+.timer span{font:600 14px "Source Sans 3";margin-right:10px;opacity:.8}
+section.ex{display:none}section.ex.cur{display:block}
+.eh{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 20px;align-items:flex-end;margin-bottom:12px}
+h2{font:700 clamp(24px,3vw,34px)/1.1 Rubik;margin:0;text-wrap:balance}
+.tag{color:var(--mut);font-weight:600;font-size:15px}
+.lead{max-width:70ch;margin:6px 0 16px;font-size:17px}
+form.add{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:10px;margin-bottom:18px;box-shadow:0 2px 0 var(--line)}
+form.add .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px}
+label{display:grid;gap:4px;font-weight:600;font-size:15px}
+textarea,input[type=text],select{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg);font-size:16px;width:100%}
+textarea{min-height:68px;resize:vertical}
+.go{justify-self:start;border:0;background:var(--blue);color:#fff;border-radius:10px;padding:10px 20px;font-weight:700;min-height:44px}
+.hint{font-size:14px;color:var(--mut);margin:0}
+.board{min-height:160px}
+.wall{columns:3 270px;column-gap:14px}
+.wall .note{break-inside:avoid;margin-bottom:14px}
+.note{background:var(--note);border-radius:4px 4px 14px 4px;padding:12px 12px 8px;box-shadow:0 1px 0 #0001,0 6px 14px -8px #0005;transform:rotate(var(--r,0deg));position:relative}
+.note.b{background:var(--note2)}.note.c{background:var(--note3)}
+.note.pend{opacity:.6}
+.note.top1{outline:3px solid var(--red)}
+.who{font:700 15px Kalam;color:var(--blue);display:flex;justify-content:space-between;gap:8px}
+.note .who{padding-right:24px}.who time{font:400 13px "Source Sans 3";color:var(--mut)}
+.f{margin:4px 0}.f i{display:block;font-style:normal;font-size:13px;color:var(--mut);font-weight:600}
+.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.acts button{border:0;background:#0000000f;border-radius:99px;padding:6px 12px;font-size:14px;font-weight:600;min-height:34px}
+:root[data-theme=dark] .acts button{background:#ffffff14}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .acts button{background:#ffffff14}}
+.acts button.on{background:var(--red);color:#fff}
+.x{position:absolute;top:4px;right:6px;border:0;background:none;font-size:18px;color:var(--mut);width:30px;height:30px}
+.cm{list-style:none;margin:8px 0 0;padding:6px 0 0;border-top:1px dashed #0002;display:grid;gap:4px;font-size:15px}
+.cm b{font-family:Kalam;color:var(--blue)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px}
+.col{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;display:grid;align-content:start;gap:12px;min-height:200px;transition:background .15s}
+.col.over{background:var(--blue2)}
+.col h3{font:700 17px Rubik;margin:2px 4px;display:flex;justify-content:space-between;gap:8px}
+.col h3 small{font:600 13px "Source Sans 3";color:var(--mut)}
+.col.k1 h3{color:var(--ok)}.col.k2 h3{color:var(--red)}
+.cardx{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--blue);border-radius:10px;padding:10px 12px;box-shadow:0 4px 10px -8px #0006;cursor:grab}
+.cardx p{margin:0 0 6px;font-weight:600}
+.cardx .mv{display:flex;flex-wrap:wrap;gap:4px}
+.cardx .mv button{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:4px 8px;font-size:13px;min-height:32px}
+.cardx .by{font-size:13px;color:var(--mut)}
+.cardx.good{border-left-color:var(--ok)}.cardx.bad{border-left-color:var(--red)}
+.key{font-size:14px;margin-top:6px;padding:6px 8px;border-radius:8px;background:var(--blue2)}
+.hot{color:var(--red);font-weight:700}
+.orbit{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;grid-auto-flow:dense;align-items:start}
+.core{grid-column:2;grid-row:1/span 2;background:var(--blue);color:#fff;border-radius:18px;padding:20px;box-shadow:0 14px 30px -14px #1b3a8f}
+.core h3{font:700 22px/1.15 Rubik;margin:0 0 8px}
+.core .rv{background:#ffffff1f;border-radius:10px;padding:8px 10px;margin-top:8px;font-size:15px}
+.core .rv b{color:#ffe27a}
+.matrix{display:grid;grid-template-columns:28px repeat(2,minmax(0,1fr));grid-template-rows:auto auto 28px;gap:10px}
+.ax{display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--mut);font-size:14px}
+.ax.y{writing-mode:vertical-rl;transform:rotate(180deg);grid-row:1/span 2}
+.ax.x{grid-column:2/span 2;grid-row:3}.ax.y{grid-column:1}
+.q1 h3{color:var(--red)}.q2 h3{color:#c27400}.q3 h3{color:var(--blue)}.q4 h3{color:var(--mut)}
+.pool{margin-top:14px}
+.steps{display:grid;gap:6px;margin-top:8px}
+.step{display:grid;grid-template-columns:26px 1fr;gap:8px;align-items:start;font-size:15px}
+.step b{width:24px;height:24px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-size:13px}
+.step.e b{background:transparent;border:2px dashed var(--mut);color:var(--mut)}
+.final{margin-top:8px;padding:8px 10px;background:var(--card);border-radius:10px;font-size:15px}
+.rounds{margin-top:26px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}
+.rd{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.rd h4{margin:0 0 4px;font:700 16px Rubik;color:var(--blue)}
+.rd p{margin:0;font-size:15px}
+.model{background:var(--blue2);border-radius:12px;padding:12px 14px;margin:0 0 16px;max-width:80ch}
+.empty{color:var(--mut);font-style:italic;padding:10px}
+dialog{border:0;border-radius:16px;padding:18px;width:min(520px,92vw);background:var(--card);color:var(--ink);box-shadow:0 20px 60px #0006}
+dialog::backdrop{background:#0e153099}
+dialog h3{margin:0 0 6px;font:700 20px Rubik}
+dialog .src{background:var(--note);border-radius:8px;padding:8px 10px;font-size:15px;margin-bottom:10px}
+.dr{display:flex;gap:8px;justify-content:flex-end;margin-top:10px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(120px);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:12px;transition:transform .25s;z-index:20;max-width:90vw}
+.toast.on{transform:translateX(-50%)}
+@media(max-width:700px){.note{transform:none}.orbit{grid-template-columns:minmax(0,1fr)}.core{grid-column:auto;grid-row:auto}.matrix{grid-template-columns:minmax(0,1fr);grid-template-rows:none}.ax{display:none}.nick input{width:140px}}
+@media(prefers-reduced-motion:reduce){.note{transform:none}.toast{transition:none}}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+<p class="kick">EVIPT · Modulul 1 · Exerciții de dezgheț</p>
+<h1>Tema 2 · Identificarea nevoilor educaționale individuale</h1>
+<div class="meta">
+<form class="nick" id="nickF"><input id="nick" type="text" maxlength="40" placeholder="Numele tău" aria-label="Numele tău"><button class="pill">Salvează</button></form>
+<span class="stat" id="stat"><span class="dot"></span>Se conectează…</span>
+</div>
+<nav class="tabs" id="tabs">
+<a href="#ex1" data-ex="1"><b>1</b>Și eu m-am blocat <small id="n1">0</small></a>
+<a href="#ex2" data-ex="2"><b>2</b>Nota nu spune tot <small id="n2">0</small></a>
+<a href="#ex3" data-ex="3"><b>3</b>Fapt sau interpretare? <small id="n3">0</small></a>
+<a href="#ex4" data-ex="4"><b>4</b>Dosarul lui Andrei <small id="n4">0</small></a>
+<a href="#ex5" data-ex="5"><b>5</b>Matricea urgenței <small id="n5">0</small></a>
+<a href="#ex6" data-ex="6"><b>6</b>Obiectivul în 4 pași <small id="n6">0</small></a>
+</nav></div></header>
+
+<main>
+<div class="host" id="host"><strong>Panoul formatorului</strong>
+<button class="hb pri" data-h="show">Trimite-i pe toți la exercițiul acesta</button>
+<button class="hb" data-h="t3">3 min</button><button class="hb" data-h="t5">5 min</button><button class="hb" data-h="t8">8 min</button><button class="hb" data-h="t10">10 min</button><button class="hb" data-h="tstop">Oprește cronometrul</button>
+<button class="hb" data-h="key3" data-only="3">Arată răspunsurile (ex. 3)</button>
+<button class="hb" data-h="rv4" data-only="4">Dezvăluie următoarea informație</button><button class="hb" data-h="rv4r" data-only="4">Ascunde informațiile</button>
+<button class="hb" data-h="key5" data-only="5">Arată propunerea (ex. 5)</button>
+</div>
+<div class="call" id="call"><span id="callT"></span><button id="callB">Mergi acolo</button></div>
+<div class="timer" id="timer"><span id="timerL">Runda</span><em id="timerV" style="font-style:normal">0:00</em></div>
+
+<section class="ex" id="s1">
+<div class="eh"><h2>Și eu m-am blocat odată…</h2><span class="tag">25–30 min · vocea elevului</span></div>
+<p class="lead">Gândește-te la un lucru nou pe care l-ai învățat ca adult: condusul, Excel, o rețetă, o aplicație, o limbă străină. Unde te-ai blocat?</p>
+<form class="add" data-ex="1"><div class="row">
+<label>La ce pas te-ai blocat?<textarea name="a" maxlength="300" required></textarea></label>
+<label>Ce te-a ajutat să treci mai departe?<textarea name="b" maxlength="300" required></textarea></label>
+<label>Ce ar fi trebuit să observe cel care te-a învățat?<textarea name="c" maxlength="300"></textarea></label>
+</div><button class="go">Lipește bilețelul</button></form>
+<div class="board wall" id="b1"></div>
+<div class="rounds">
+<div class="rd"><h4>Runda 1 · 8 min</h4><p>Scrie-ți povestea pe un bilețel. Răspunde la toate cele trei întrebări.</p></div>
+<div class="rd"><h4>Runda 2 · 7 min</h4><p>Citește 2–3 bilețele ale colegilor și comentează: „Nevoia ta reală era…”. Apasă ♥ la poveștile în care te regăsești.</p></div>
+<div class="rd"><h4>Runda 3 · 10 min</h4><p>Discuție: ați folosit, fără să știți, întrebările din curs: „La ce pas te blochezi?”, „Ce te ajută să înțelegi?”, „Ce ai vrea să poți face peste o lună?”.</p></div>
+</div></section>
+
+<section class="ex" id="s2">
+<div class="eh"><h2>Nota nu spune tot</h2><span class="tag">25 min · de la rezultat la nevoie</span></div>
+<p class="lead">Fiecare coloană are o formulare vagă, auzită des în cancelarie. Rescrie-o ca nevoie educațională precisă.</p>
+<p class="model"><b>Modelul din curs:</b> „nu știe electricitate” → „are nevoie de exersarea identificării simbolurilor din scheme simple, cu suport vizual și feedback imediat”.</p>
+<form class="add" data-ex="2"><div class="row">
+<label>Formularea vagă<select name="col"><option value="c1">„Nu știe electricitate”</option><option value="c2">„E slab la mate”</option><option value="c3">„Nu e atent la practică”</option><option value="c4">„Are 4 la test”</option></select></label>
+<label>Competența vizată<input type="text" name="a" maxlength="200" required placeholder="ex. să citească o schemă simplă"></label>
+<label>Obstacolul observat<input type="text" name="b" maxlength="200" required placeholder="ex. confundă simbolurile"></label>
+<label>Sprijinul necesar<input type="text" name="c" maxlength="200" required placeholder="ex. glosar vizual + feedback imediat"></label>
+</div><button class="go">Adaugă în coloană</button></form>
+<div class="board cols" id="b2"></div>
+<div class="rounds">
+<div class="rd"><h4>Runda 1 · 10 min</h4><p>Scrieți variante în toate coloanele: cel puțin 3 variante diferite în fiecare.</p></div>
+<div class="rd"><h4>Runda 2 · 5 min</h4><p>Votați cu ▲ cea mai precisă formulare din fiecare coloană. Câștigătoarea apare încercuită.</p></div>
+<div class="rd"><h4>Runda 3 · 10 min</h4><p>Ce dovezi v-ar trebui ca să știți care dintre variante e cea adevărată? (punte spre surse complementare de informație)</p></div>
+</div></section>
+
+<section class="ex" id="s3">
+<div class="eh"><h2>Fapt sau interpretare?</h2><span class="tag">20–25 min · observarea sistematică</span></div>
+<p class="lead">Trageți fiecare afirmație despre un elev în coloana potrivită sau folosiți butoanele de pe card. Oricine poate muta orice card, iar discuțiile apar acolo unde cardurile „se plimbă”.</p>
+<div class="board" id="b3"></div>
+<div class="rounds">
+<div class="rd"><h4>Runda 1 · 10 min</h4><p>Sortați toate afirmațiile: fapt observabil, interpretare sau „depinde”.</p></div>
+<div class="rd"><h4>Runda 2 · 10 min</h4><p>Pentru fiecare interpretare, comentați cum ar suna rescrisă ca fapt observabil (cine, ce, de câte ori, în ce context).</p></div>
+<div class="rd"><h4>Final · 5 min</h4><p>Formatorul afișează propunerea. Unde ați fost în dezacord și de ce?</p></div>
+</div></section>
+
+<section class="ex" id="s4">
+<div class="eh"><h2>Dosarul lui Andrei</h2><span class="tag">30–35 min · triangularea surselor</span></div>
+<p class="lead">Andrei are o dificultate. Din ce surse ați afla de unde vine? Fiecare sursă spune ceva, dar nu tot.</p>
+<form class="add" data-ex="4" data-col="src"><div class="row">
+<label>Sursa de informație<input type="text" name="a" maxlength="120" required placeholder="ex. observația în atelier"></label>
+<label>Ce aflu din ea<textarea name="b" maxlength="250" required></textarea></label>
+<label>Ce NU aflu din ea<textarea name="c" maxlength="250" required></textarea></label>
+</div><button class="go">Adaugă sursa în dosar</button></form>
+<div class="board orbit" id="b4"></div>
+<h3 style="font:700 20px Rubik;margin:26px 0 8px">Runda 3 · ipoteza și intervenția echipei</h3>
+<form class="add" data-ex="4" data-col="ip"><div class="row">
+<label>Ipoteza pedagogică<textarea name="a" maxlength="250" required placeholder="Andrei citește corect instrumentul, dar…"></textarea></label>
+<label>Intervenția scurtă (2–4 săptămâni)<textarea name="b" maxlength="250" required></textarea></label>
+<label>Cum verificăm progresul?<textarea name="c" maxlength="250"></textarea></label>
+</div><button class="go">Propune</button></form>
+<div class="board wall" id="b4b"></div>
+<div class="rounds">
+<div class="rd"><h4>Runda 1 · 10 min</h4><p>Adăugați surse în dosar: lucrări anterioare, observație, autoevaluare, discuția cu Andrei, maistrul instructor, catalogul, portofoliul…</p></div>
+<div class="rd"><h4>Runda 2 · 10 min</h4><p>Formatorul dezvăluie pe rând ce au arătat sursele. Care surse au fost decisive? Votați-le cu ▲.</p></div>
+<div class="rd"><h4>Runda 3 · 10 min</h4><p>Fiecare echipă propune o ipoteză și o intervenție scurtă, verificabilă.</p></div>
+</div></section>
+
+<section class="ex" id="s5">
+<div class="eh"><h2>Matricea urgenței</h2><span class="tag">25 min · prioritizarea nevoilor</span></div>
+<p class="lead">Nu toate dificultățile pot fi abordate simultan. Așezați fiecare cartonaș în cadranul potrivit. Cele mutate de mai multe ori sunt marcate cu roșu: acolo merită discuția.</p>
+<div class="board" id="b5"></div>
+<div class="rounds">
+<div class="rd"><h4>Runda 1 · 10 min</h4><p>Plasați cartonașele: importanță educațională × urgență.</p></div>
+<div class="rd"><h4>Runda 2 · 10 min</h4><p>Dacă nu sunteți de acord cu locul unui cartonaș, mutați-l și argumentați în comentariu.</p></div>
+<div class="rd"><h4>Final · 5 min</h4><p>Concluzia din curs: tot ce ține de siguranță are prioritate imediată.</p></div>
+</div></section>
+
+<section class="ex" id="s6">
+<div class="eh"><h2>Obiectivul în 4 pași</h2><span class="tag">25–30 min · „telefonul fără fir”, invers</span></div>
+<p class="lead">Fiecare postează o nevoie vagă. Apoi bilețelele „circulă”: completezi un singur pas la bilețelul unui coleg, iar următorul coleg continuă.</p>
+<p class="model"><b>Ținta:</b> „În patru săptămâni, elevul va identifica corect cel puțin opt din zece simboluri de pe o schemă de bază, folosind glosarul vizual doar la nevoie.”</p>
+<form class="add" data-ex="6"><label>Nevoia, formulată vag<input type="text" name="a" maxlength="200" required placeholder="ex. Să citească mai bine schemele."></label><button class="go">Pune-o în circuit</button></form>
+<div class="board wall" id="b6"></div>
+<div class="rounds">
+<div class="rd"><h4>Runda 1 · 5 min</h4><p>Postează o nevoie formulată vag.</p></div>
+<div class="rd"><h4>Runda 2 · 15 min</h4><p>Completează următorul pas liber la bilețelele colegilor: 1 nivelul inițial, 2 condițiile, 3 criteriul de reușită, 4 termenul de reevaluare.</p></div>
+<div class="rd"><h4>Runda 3 · 10 min</h4><p>Autorii citesc forma finală și o compară cu modelul de pe slide.</p></div>
+</div></section>
+</main>
+
+<dialog id="dlg"><form method="dialog" id="dlgF">
+<h3 id="dlgH">Comentează</h3><div class="src" id="dlgS"></div>
+<textarea id="dlgT" maxlength="300" required></textarea>
+<div class="dr"><button value="x" class="hb" formnovalidate>Renunță</button><button value="ok" class="go">Trimite</button></div>
+</form></dialog>
+<div class="toast" id="toast" role="status"></div>
+<script src="config.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clip=(s,n)=>typeof s==='string'?s.replace(/[\u0000-\u0008\u000b-\u001f​-‏ -‮⁠-⁯﻿]/g,'').trim().slice(0,n):'';
+const safe=s=>String(s).replace(/[^A-Za-z0-9_\-.~:@+]/g,'_');
+let LS=null;try{LS=window.localStorage}catch(e){}
+const lget=k=>{try{return LS?LS.getItem(k):null}catch(e){return null}};
+const lset=(k,v)=>{try{LS&&LS.setItem(k,v)}catch(e){}};
+let cid=lget('t2cid');if(!cid||!/^[a-z0-9]{6,20}$/.test(cid)){cid='k'+Math.random().toString(36).slice(2,11);lset('t2cid',cid)}
+let nick=lget('t2nick')||'';$('#nick').value=nick;
+let seq=+(lget('t2seq')||0);const nid=()=>{seq++;lset('t2seq',String(seq));return seq.toString(36)};
+let outbox=[];try{outbox=JSON.parse(lget('t2out')||'[]');if(!Array.isArray(outbox))outbox=[]}catch(e){outbox=[]}
+const S={posts:new Map(),comments:new Map(),votes:new Map(),cards:new Map(),live:{}};
+let uid=null;
+
+const toast=(m)=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2600)};
+const ago=ts=>{const m=Math.round((Date.now()-ts)/60000);return m<1?'acum':m<60?m+' min':Math.round(m/60)+' h'};
+const rot=id=>{let h=0;for(const c of String(id))h=(h*31+c.charCodeAt(0))|0;return ((h%5)-2)*0.6+'deg'};
+
+/* ---------- static content ---------- */
+const COLS2={c1:'„Nu știe electricitate”',c2:'„E slab la mate”',c3:'„Nu e atent la practică”',c4:'„Are 4 la test”'};
+const COLS3=[['sort','De sortat',''],['fapt','Fapt observabil','k1'],['interp','Interpretare','k2'],['dep','Depinde','']];
+const KEY3={fapt:'fapt observabil',interp:'interpretare',dep:'depinde'};
+const Q5=[['acum','Acum','Important și urgent','q1'],['plan','Planificat','Important, mai puțin urgent','q2'],['cand','Când se poate','Urgent, mai puțin important','q3'],['monit','Monitorizăm','Nici urgent, nici important','q4']];
+const STEPS=['Nivelul inițial','Condițiile de lucru','Criteriul de reușită','Termenul de reevaluare'];
+
+/* ---------- server (Google Sheet + Apps Script) ---------- */
+const API=(typeof window.T2_API==='string'?window.T2_API:'').trim();
+let hostKey='';{const m=location.search.match(/[?&]host=([^&#]+)/);if(m){hostKey=decodeURIComponent(m[1]);lset('t2host',hostKey);try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}}else hostKey=lget('t2host')||''}
+let ver=-1,isHost=false,mode='none',fails=0,loaded=false;outbox=[];
+async function call(o){
+ const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...o,cid,name:clip(nick,40)||'Cursant',key:hostKey||''})});
+ const j=await r.json();if(!j.ok)throw new Error(j.err||'eroare');return j;
+}
+function load(docs){
+ S.posts.clear();S.comments.clear();S.votes.clear();S.cards.clear();S.live={};
+ for(const[p,raw]of Object.entries(docs||{})){let d;try{d=typeof raw==='string'?JSON.parse(raw):raw}catch(e){continue}
+  const i=p.indexOf('/');const c=p.slice(0,i),id=p.slice(i+1);
+  if(c==='live'){if(id==='state')S.live=d||{}}else if(S[c] instanceof Map)S[c].set(id,d)}
+}
+let busy=0;
+async function pull(){
+ if(!API||busy)return;
+ try{const r=await fetch(API+'?v='+ver+'&t='+Date.now());const j=await r.json();fails=0;
+  if(j.docs&&!busy){load(j.docs);ver=j.v;loaded=true;mode='direct';render()}else setStat()}
+ catch(e){fails++;setStat()}
+}
+let pt=0;function loop(){clearTimeout(pt);pt=setTimeout(async()=>{await pull();loop()},document.hidden?10000:3000)}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){pull();loop()}});
+function local(op,path,data){const i=path.indexOf('/');const c=path.slice(0,i),id=path.slice(i+1);
+ if(c==='live'){S.live=data;return}const m=S[c];if(!(m instanceof Map))return;
+ if(op==='set')m.set(id,data);else if(op==='del')m.delete(id);else if(op==='move'){const x=m.get(id);if(x)m.set(id,{...x,col:data.col,moves:(x.moves||0)+1,movedName:nick})}}
+async function send(op,path,data){
+ busy++;local(op,path,data);render();
+ try{await call({op,path,data});return true}
+ catch(e){toast(/host/.test(e.message)?'Doar formatorul poate face asta.':'Nu s-a putut salva. Verifică internetul și încearcă din nou.');return false}
+ finally{busy--;ver=-1;pull()}
+}
+async function submit(it){
+ if(!API){toast('Pagina nu are încă adresa scriptului.');return false}
+ const id=nid(),now=Date.now(),me={cid,name:clip(nick,40)||'Cursant',ts:now};
+ if(it.t==='p')return send('set','posts/'+safe(cid+'-'+id),{ex:it.ex,col:it.col||'',f:it.f,...me});
+ if(it.t==='c')return send('set','comments/'+safe(cid+'-'+id),{post:it.post,text:it.text,step:it.step||0,...me});
+ if(it.t==='v'){const p='votes/'+safe(it.post)+'__'+cid;return it.on?send('set',p,{post:it.post,cid,ts:now}):send('del',p,null)}
+ if(it.t==='m')return send('move','cards/'+safe(it.card),{col:it.col});
+ return false;
+}
+function pushPresence(){}
+function saveOut(){}
+async function boot(){
+ if(!API){setStat('off');render();return}
+ await pull();loop();
+ if(hostKey){try{const j=await call({op:'whoami'});isHost=!!j.host;if(!isHost)toast('Cheia de formator nu e corectă.')}catch(e){}}
+ $('#host').classList.toggle('on',isHost);setStat();render();
+}
+function setStat(x){
+ const el=$('#stat');let c='',t='';
+ if(x==='off'||!API)t='Pagina nu e legată încă de foaia de răspunsuri';
+ else if(fails>=2){c='wait';t='Fără conexiune · se reîncearcă…'}
+ else if(!loaded)t='Se conectează…';
+ else if(isHost){c='on';t='Ești formatorul · răspunsurile se salvează'}
+ else{c='on';t='Conectat · răspunsurile se salvează'}
+ el.innerHTML='<span class="dot '+c+'"></span>'+esc(t);
+}
+
+/* ---------- derived ---------- */
+function allPosts(ex){
+ const a=[];for(const[id,p]of S.posts)if(p.ex===ex)a.push({id,...p});
+ for(const it of outbox)if(it.t==='p'&&it.ex===ex&&!S.posts.has(safe(cid+'-'+it.id)))a.push({id:safe(cid+'-'+it.id),ex,col:it.col,f:it.f,cid,name:nick,ts:it.ts,pend:true});
+ const del=new Set(outbox.filter(o=>o.t==='d').map(o=>o.post));
+ return a.filter(p=>!del.has(p.id));
+}
+function comms(post){
+ const a=[];for(const[id,c]of S.comments)if(c.post===post)a.push({id,...c});
+ for(const it of outbox)if(it.t==='c'&&it.post===post&&!S.comments.has(safe(cid+'-'+it.id)))a.push({...it,name:nick,cid,pend:true});
+ return a.sort((x,y)=>x.ts-y.ts);
+}
+function votes(post){let n=0,mine=false;for(const[id,v]of S.votes)if(v.post===post){n++;if(v.cid===cid)mine=true}
+ const o=outbox.find(it=>it.t==='v'&&it.post===post);if(o&&o.on!==mine){n+=o.on?1:-1;mine=o.on}return{n,mine}}
+function cardCol(id,c){const o=outbox.find(it=>it.t==='m'&&it.card===id);return o?o.col:c.col}
+function cards(ex){const a=[];for(const[id,c]of S.cards)if(c.ex===ex)a.push({id,...c,col:cardCol(id,c)});return a.sort((x,y)=>(x.ord||0)-(y.ord||0))}
+
+/* ---------- rendering ---------- */
+const canDel=p=>isHost||p.cid===cid;
+function note(p,o={}){
+ const v=votes(p.id),cs=comms(p.id);
+ const fields=(o.labels||[]).map((l,i)=>{const val=p.f&&p.f['abc'[i]];return val?`<p class="f"><i>${esc(l)}</i>${esc(val)}</p>`:''}).join('');
+ return `<article class="note ${o.cls||''} ${p.pend?'pend':''} ${o.top?'top1':''}" style="--r:${rot(p.id)}">
+ ${canDel(p)?`<button class="x" data-act="del" data-id="${esc(p.id)}" aria-label="Șterge">×</button>`:''}
+ <div class="who"><span>${esc(p.name||'Cursant')}</span><time>${p.pend?'se trimite…':ago(p.ts)}</time></div>${fields}${o.extra||''}
+ <div class="acts"><button data-act="vote" data-id="${esc(p.id)}" class="${v.mine?'on':''}">${o.vote||'♥'} ${v.n}</button>
+ ${o.noCom?'':`<button data-act="com" data-id="${esc(p.id)}" data-h="${esc(o.comH||'Comentează')}">${esc(o.comB||'Comentează')}</button>`}</div>
+ ${!o.noCom&&cs.length?`<ul class="cm">${cs.map(c=>`<li><b>${esc(c.name||'Cursant')}:</b> ${esc(c.text)}</li>`).join('')}</ul>`:''}</article>`;
+}
+const empty=t=>`<p class="empty">${esc(t)}</p>`;
+function r1(){const a=allPosts('1').sort((x,y)=>y.ts-x.ts);
+ $('#b1').innerHTML=a.length?a.map((p,i)=>note(p,{labels:['M-am blocat la','M-a ajutat','Ar fi trebuit să observe'],cls:['','b','c'][i%3],comB:'Nevoia ta reală era…',comH:'Nevoia ta reală era…'})).join(''):empty('Primul bilețel e al tău.')}
+function r2(){const a=allPosts('2');
+ $('#b2').innerHTML=Object.entries(COLS2).map(([k,t])=>{const ps=a.filter(p=>p.col===k).map(p=>({...p,_v:votes(p.id).n})).sort((x,y)=>y._v-x._v||x.ts-y.ts);
+  return `<div class="col"><h3>${esc(t)}<small>${ps.length}</small></h3>${ps.length?ps.map((p,i)=>note(p,{labels:['Competența vizată','Obstacolul observat','Sprijinul necesar'],vote:'▲',top:i===0&&p._v>0,cls:'b'})).join(''):empty('Nicio variantă încă.')}</div>`}).join('')}
+function cardHtml(c,cols,showKey){
+ const cs=comms('card:'+c.id);const ok=showKey&&c.key?(c.col===c.key?'good':'bad'):'';
+ return `<div class="cardx ${ok}" draggable="true" data-card="${esc(c.id)}"><p>${esc(c.text)}</p>
+ <div class="mv">${cols.filter(k=>k[0]!==c.col).map(k=>`<button data-act="mv" data-card="${esc(c.id)}" data-col="${k[0]}">→ ${esc(k[1])}</button>`).join('')}<button data-act="com" data-id="card:${esc(c.id)}" data-h="Comentează cardul">Comentează${cs.length?' ('+cs.length+')':''}</button></div>
+ ${c.moves?`<div class="by ${c.moves>=3?'hot':''}">mutat ${c.moves===1?'o dată':'de '+c.moves+' ori'}${c.movedName?' · ultima dată de '+esc(c.movedName):''}</div>`:''}
+ ${showKey&&c.key?`<div class="key"><b>Propunere:</b> ${esc(c.keyL||c.key)}${c.why?' · '+esc(c.why):''}</div>`:''}
+ ${cs.length?`<ul class="cm">${cs.map(x=>`<li><b>${esc(x.name||'Cursant')}:</b> ${esc(x.text)}</li>`).join('')}</ul>`:''}</div>`;
+}
+function r3(){const cs=cards('3');const k=!!S.live.key3;
+ if(!cs.length){$('#b3').innerHTML=empty(loaded?'Cardurile nu au fost încă încărcate.':'Se încarcă cardurile…');return}
+ $('#b3').innerHTML=`<div class="cols">${COLS3.map(([id,t,cl])=>{const in_=cs.filter(c=>(c.col||'sort')===id);
+ return `<div class="col ${cl}" data-drop="${id}"><h3>${esc(t)}<small>${in_.length}</small></h3>${in_.map(c=>cardHtml({...c,keyL:KEY3[c.key]},COLS3,k)).join('')||empty('Trage aici.')}</div>`}).join('')}</div>`}
+function r4(){const src=allPosts('4').filter(p=>p.col==='src').sort((x,y)=>x.ts-y.ts);const ip=allPosts('4').filter(p=>p.col==='ip').sort((x,y)=>y.ts-x.ts);
+ const n=+S.live.rv4||0;const rv=cards('4').filter(c=>(c.ord||0)<=n);
+ const core=`<div class="core"><h3>Andrei, clasa a IX-a, mecanică</h3><p style="margin:0">Greșește conversiile de unități la laborator.</p>${rv.map(c=>`<div class="rv"><b>${esc(c.label||'Informație')}:</b> ${esc(c.text)}</div>`).join('')}${n?'':'<p style="opacity:.8;font-size:14px;margin:10px 0 0">Formatorul va dezvălui aici ce au arătat sursele.</p>'}</div>`;
+ $('#b4').innerHTML=core+src.map((p,i)=>note(p,{labels:['Sursa','Ce aflu','Ce NU aflu'],vote:'▲',cls:['','b','c'][i%3]})).join('');
+ $('#b4b').innerHTML=ip.length?ip.map(p=>note(p,{labels:['Ipoteza','Intervenția','Verificarea progresului'],vote:'▲',cls:'b'})).join(''):empty('Propunerile echipelor apar aici.')}
+function r5(){const cs=cards('5');const k=!!S.live.key5;
+ if(!cs.length){$('#b5').innerHTML=empty(loaded?'Cartonașele nu au fost încă încărcate.':'Se încarcă cartonașele…');return}
+ const cols=[['pool','Nesortate'],...Q5.map(x=>[x[0],x[1]])];
+ const keyL=Object.fromEntries(Q5.map(x=>[x[0],x[1]]));
+ const quad=([id,t,s,cl])=>{const in_=cs.filter(c=>c.col===id);return `<div class="col ${cl}" data-drop="${id}"><h3>${esc(t)}<small>${esc(s)}</small></h3>${in_.map(c=>cardHtml({...c,keyL:keyL[c.key]},cols,k)).join('')||empty('Trage aici.')}</div>`};
+ const pool=cs.filter(c=>!c.col||c.col==='pool');
+ $('#b5').innerHTML=`<div class="matrix"><div class="ax y">Importanță educațională ↑</div>${Q5.map(quad).join('')}<div class="ax x">Urgență →</div></div>
+ <div class="col pool" data-drop="pool"><h3>Cartonașe nesortate<small>${pool.length}</small></h3><div class="cols">${pool.map(c=>cardHtml(c,cols,false)).join('')||empty('Toate au fost așezate.')}</div></div>`}
+function r6(){const a=allPosts('6').sort((x,y)=>x.ts-y.ts);
+ $('#b6').innerHTML=a.length?a.map((p,i)=>{const cs=comms(p.id);const got=STEPS.map((_,j)=>cs.find(c=>c.step===j+1));
+  const next=got.findIndex(g=>!g);
+  const steps=`<div class="steps">${STEPS.map((s,j)=>`<div class="step ${got[j]?'':'e'}"><b>${j+1}</b><span><i style="font-style:normal;color:var(--mut);font-size:13px;font-weight:600">${esc(s)}</i><br>${got[j]?esc(got[j].text)+' <span style="color:var(--mut);font-size:13px">('+esc(got[j].name||'Cursant')+')</span>':'—'}</span></div>`).join('')}</div>`;
+  const btn=next>=0&&p.cid!==cid?`<div class="acts"><button data-act="step" data-id="${esc(p.id)}" data-step="${next+1}" style="background:var(--blue);color:#fff">Completează pasul ${next+1}</button></div>`:next>=0?'<p class="hint" style="margin-top:6px">Colegii îți completează bilețelul.</p>':'';
+  const fin=next<0?`<div class="final"><b>Varianta finală:</b> ${esc(p.f.a)} · ${got.map(g=>esc(g.text)).join(' · ')}</div>`:'';
+  return note(p,{labels:['Nevoia vagă'],cls:['','b','c'][i%3],noCom:true,extra:steps+btn+fin})}).join(''):empty('Pune prima nevoie în circuit.')}
+function render(){
+ const cur=(location.hash.match(/^#ex([1-6])$/)||[])[1]||'1';
+ document.querySelectorAll('section.ex').forEach(s=>s.classList.toggle('cur',s.id==='s'+cur));
+ document.querySelectorAll('.tabs a').forEach(a=>{a.classList.toggle('cur',a.dataset.ex===cur);a.classList.toggle('live',S.live.active===a.dataset.ex)});
+ for(const e of['1','2','4','6'])$('#n'+e).textContent=allPosts(e).length;
+ $('#n3').textContent=cards('3').filter(c=>c.col&&c.col!=='sort').length+'/'+cards('3').length;
+ $('#n5').textContent=cards('5').filter(c=>c.col&&c.col!=='pool').length+'/'+cards('5').length;
+ ({1:r1,2:r2,3:r3,4:r4,5:r5,6:r6})[cur]();
+ document.querySelectorAll('.hb[data-only]').forEach(b=>b.style.display=b.dataset.only===cur?'':'none');
+ const k3=$('[data-h=key3]'),k5=$('[data-h=key5]');k3.textContent=S.live.key3?'Ascunde răspunsurile (ex. 3)':'Arată răspunsurile (ex. 3)';k5.textContent=S.live.key5?'Ascunde propunerea (ex. 5)':'Arată propunerea (ex. 5)';
+ const act=S.live.active;const call=$('#call');
+ if(act&&act!==cur&&!isHost){call.classList.add('on');$('#callT').textContent='Formatorul vă invită la exercițiul '+act+'.'}else call.classList.remove('on');
+ setStat();tick();
+}
+
+/* ---------- timer ---------- */
+function tick(){const t=S.live.timer;const el=$('#timer');
+ if(!t||!t.end||Date.now()-t.end>60000){el.classList.remove('on');return}
+ const s=Math.max(0,Math.round((t.end-Date.now())/1000));el.classList.add('on');el.classList.toggle('end',s===0);
+ $('#timerL').textContent=clip(t.label,40)||'Runda';$('#timerV').textContent=s?Math.floor(s/60)+':'+String(s%60).padStart(2,'0'):'Timpul a expirat';}
+setInterval(tick,1000);
+
+/* ---------- events ---------- */
+window.addEventListener('hashchange',render);
+$('#nickF').addEventListener('submit',e=>{e.preventDefault();nick=clip($('#nick').value,40);lset('t2nick',nick);pushPresence();toast(nick?'Salut, '+nick+'!':'Numele a fost șters.')});
+const needNick=()=>{if(nick)return false;$('#nick').focus();toast('Scrie-ți întâi numele, sus, și apasă Salvează.');return true};
+document.querySelectorAll('form.add').forEach(f=>f.addEventListener('submit',async e=>{
+ e.preventDefault();if(needNick())return;
+ const fd=new FormData(f);const it={t:'p',ex:f.dataset.ex,col:f.dataset.col||clip(fd.get('col'),10)||'',f:{a:clip(fd.get('a'),300),b:clip(fd.get('b'),300),c:clip(fd.get('c'),300)}};
+ if(!it.f.a)return;const b=f.querySelector('.go');b.disabled=true;
+ const ok=await submit(it);b.disabled=false;if(ok){const keep=f.querySelector('select')?.value;f.reset();if(keep)f.querySelector('select').value=keep;toast('Postat!')}
+}));
+let dlgCtx=null;
+function openDlg(h,src,ctx){dlgCtx=ctx;$('#dlgH').textContent=h;$('#dlgS').textContent=src;$('#dlgT').value='';$('#dlg').showModal();$('#dlgT').focus()}
+$('#dlg').addEventListener('close',async()=>{if($('#dlg').returnValue!=='ok'||!dlgCtx)return;const text=clip($('#dlgT').value,300);if(!text)return;
+ const ok=await submit({t:'c',post:dlgCtx.post,text,step:dlgCtx.step||0});if(ok)toast('Trimis!');dlgCtx=null});
+const srcText=id=>{if(id.startsWith('card:')){const c=S.cards.get(id.slice(5));return c?c.text:''}const p=allPosts('1').concat(allPosts('2'),allPosts('4'),allPosts('6')).find(x=>x.id===id);return p?Object.values(p.f||{}).filter(Boolean).join(' · '):''};
+document.addEventListener('click',async e=>{
+ const b=e.target.closest('[data-act],[data-h]');if(!b)return;
+ if(b.dataset.h&&!b.dataset.act){return host(b.dataset.h)}
+ const a=b.dataset.act,id=b.dataset.id;
+ if(a==='vote'){if(needNick())return;const v=votes(id);await submit({t:'v',post:id,on:!v.mine})}
+ else if(a==='com'){if(needNick())return;openDlg(b.dataset.h||'Comentează',srcText(id),{post:id})}
+ else if(a==='step'){if(needNick())return;const s=+b.dataset.step;openDlg('Pasul '+s+' · '+STEPS[s-1],srcText(id),{post:id,step:s})}
+ else if(a==='mv'){if(needNick())return;await submit({t:'m',card:b.dataset.card,col:b.dataset.col})}
+ else if(a==='del'){if(!S.posts.has(id))return;await send('del','posts/'+safe(id),null)}
+});
+$('#callB').addEventListener('click',()=>{location.hash='ex'+S.live.active});
+document.addEventListener('dragstart',e=>{const c=e.target.closest&&e.target.closest('[data-card]');if(c&&c.classList.contains('cardx'))e.dataTransfer.setData('text/plain',c.dataset.card)});
+document.addEventListener('dragover',e=>{const z=e.target.closest&&e.target.closest('[data-drop]');if(z){e.preventDefault();z.classList.add('over')}});
+document.addEventListener('dragleave',e=>{const z=e.target.closest&&e.target.closest('[data-drop]');if(z)z.classList.remove('over')});
+document.addEventListener('drop',async e=>{const z=e.target.closest&&e.target.closest('[data-drop]');if(!z)return;e.preventDefault();z.classList.remove('over');
+ const id=e.dataTransfer.getData('text/plain');const c=S.cards.get(id);if(!c||needNick()||cardCol(id,c)===z.dataset.drop)return;await submit({t:'m',card:id,col:z.dataset.drop})});
+
+/* ---------- facilitator ---------- */
+function setLive(patch){if(!isHost)return;send('set','live/state',{...S.live,...patch})}
+function host(h){
+ const cur=(location.hash.match(/^#ex([1-6])$/)||[])[1]||'1';
+ if(h==='show')setLive({active:cur});
+ else if(/^t\d+$/.test(h))setLive({timer:{end:Date.now()+(+h.slice(1))*60000,label:'Exercițiul '+cur}});
+ else if(h==='tstop')setLive({timer:null});
+ else if(h==='key3')setLive({key3:!S.live.key3});
+ else if(h==='key5')setLive({key5:!S.live.key5});
+ else if(h==='rv4')setLive({rv4:Math.min((+S.live.rv4||0)+1,cards('4').length)});
+ else if(h==='rv4r')setLive({rv4:0});
+}
+render();boot();
+}
+</script>
+</body>
+</html>
