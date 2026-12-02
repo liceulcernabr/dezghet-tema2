@@ -255,7 +255,7 @@ dialog .src{background:var(--note);border-radius:8px;padding:8px 10px;font-size:
 {
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const clip=(s,n)=>typeof s==='string'?s.replace(/[\u0000-\u0008\u000b-\u001f​-‏ -‮⁠-⁯﻿]/g,'').trim().slice(0,n):'';
+const clip=(s,n)=>typeof s==='string'?s.replace(/[\x00-\x08\x0b-\x1f]/g,'').trim().slice(0,n):'';
 const safe=s=>String(s).replace(/[^A-Za-z0-9_\-.~:@+]/g,'_');
 let LS=null;try{LS=window.localStorage}catch(e){}
 const lget=k=>{try{return LS?LS.getItem(k):null}catch(e){return null}};
